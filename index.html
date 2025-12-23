@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Evolucion</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: black;
+    color: white;
+    overflow: hidden;
+}
+.stars {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(white 1px, transparent 1px);
+    background-size: 3px 3px;
+    opacity: 0.2;
+}
+.top-bar {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    display: flex;
+    gap: 20px;
+}
+.top-left {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    display: flex;
+    gap: 20px;
+}
+.clickable {
+    cursor: pointer;
+    text-decoration: underline;
+}
+.center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+.baby {
+    font-size: 100px;
+}
+.menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.menu-content {
+    background: #111;
+    padding: 20px;
+    border: 1px solid white;
+    width: 300px;
+}
+input, select, button {
+    width: 100%;
+    margin-top: 10px;
+}
+.progress {
+    margin-top: 10px;
+}
+.big {
+    font-size: 40px;
+    color: red;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<div class="top-left" id="leftBar"></div>
+
+<div class="top-bar">
+    <div>Discord Username of Owner: xlapergg97.</div>
+    <div class="clickable" onclick="openMenu('loginMenu')">LOG IN</div>
+    <div class="clickable" onclick="openMenu('adminMenu')">ADMIN</div>
+</div>
+
+<div class="center" id="gameArea">
+    <h2 id="genderTitle">LOG IN</h2>
+    <div class="baby">👶</div>
+    <div class="progress" id="progressText"></div>
+    <div class="clickable" onclick="openMenu('upgradeMenu')">Upgrade</div>
+    <div class="big" id="rebirthBtn" style="display:none;" onclick="rebirth()">REBIRTH</div>
+</div>
+
+<!-- LOGIN -->
+<div class="menu" id="loginMenu">
+<div class="menu-content">
+<h3>Log In</h3>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" placeholder="Password" type="password">
+<button onclick="login()">Log In</button>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="menu" id="adminMenu">
+<div class="menu-content">
+<h3>Admin Log In</h3>
+<input id="adminUser" placeholder="Username">
+<input id="adminPass" placeholder="Password" type="password">
+<button onclick="adminLogin()">Log In</button>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<!-- ADD ACCOUNT -->
+<div class="menu" id="addAccountMenu">
+<div class="menu-content">
+<h3>Create Account</h3>
+<input id="newUser" placeholder="Username">
+<input id="newPass" placeholder="Password">
+<button onclick="createAccount()">CREATE ACCOUNT</button>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="menu" id="settingsMenu">
+<div class="menu-content">
+<h3>Select Gender</h3>
+<button onclick="setGender('Boy')">Boy</button>
+<button onclick="setGender('Girl')">Girl</button>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<!-- UPGRADE -->
+<div class="menu" id="upgradeMenu">
+<div class="menu-content">
+<h3>Upgrade</h3>
+<div id="levelInfo"></div>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<!-- REWARDS -->
+<div class="menu" id="rewardsMenu">
+<div class="menu-content">
+<h3>Rewards</h3>
+<p>1 Level = Added in The Discord Server</p>
+<p>2 Level = New + 1 Robux</p>
+<p>3 Level = Staff</p>
+<p>4 Level = Manager + 3 Robux</p>
+<p>5 Level = CEO</p>
+<p>6 Level = CEO² + 4 Robux</p>
+<p>7 Level = BOSS</p>
+<p>8 Level = ProPlayer + 5 Robux</p>
+<p>9 Level = Legend + 6 Robux</p>
+<p>10 Level = Co-owner + 10 Robux</p>
+<button onclick="closeMenus()">Close</button>
+</div>
+</div>
+
+<script>
+let currentUser = null;
+let owner = "Alberto_thau24K";
+let ownerPass = "Taniagabi97";
+
+function openMenu(id){ document.getElementById(id).style.display="flex"; }
+function closeMenus(){ document.querySelectorAll('.menu').forEach(m=>m.style.display="none"); }
+
+function login(){
+    let u = loginUser.value;
+    let p = loginPass.value;
+    let acc = JSON.parse(localStorage.getItem(u));
+    if(acc && acc.pass === p){
+        currentUser = u;
+        loadUser();
+        location.reload();
+    }
+}
+
+function adminLogin(){
+    if(adminUser.value===owner && adminPass.value===ownerPass){
+        currentUser = owner;
+        if(!localStorage.getItem(owner)){
+            localStorage.setItem(owner, JSON.stringify({pass: ownerPass, level:1, prog:0}));
+        }
+        location.reload();
+    }
+}
+
+function createAccount(){
+    localStorage.setItem(newUser.value, JSON.stringify({pass:newPass.value, level:1, prog:0}));
+    closeMenus();
+}
+
+function loadUser(){
+    let acc = JSON.parse(localStorage.getItem(currentUser));
+    genderTitle.innerText = acc.gender || "Baby";
+    progressText.innerText = "Growth: " + acc.prog + "% | Level: " + acc.level;
+    if(acc.prog>=100) rebirthBtn.style.display="block";
+}
+
+function setGender(g){
+    let acc = JSON.parse(localStorage.getItem(currentUser));
+    acc.gender = g;
+    localStorage.setItem(currentUser, JSON.stringify(acc));
+    closeMenus();
+    location.reload();
+}
+
+function rebirth(){
+    let acc = JSON.parse(localStorage.getItem(currentUser));
+    acc.level++;
+    acc.prog=0;
+    localStorage.setItem(currentUser, JSON.stringify(acc));
+    alert(currentUser+" rebirth approved.");
+    location.reload();
+}
+
+if(currentUser){
+    loadUser();
+}
+
+</script>
+</body>
+</html>
